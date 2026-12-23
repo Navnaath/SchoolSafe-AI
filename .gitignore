@@ -1,0 +1,18 @@
+# User data
+*.db
+upload/*
+!upload/.gitkeep
+
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# UCF-Crime samples (download from the source instead)
+sample_images_dataset/
+sample_videos_dataset2/
