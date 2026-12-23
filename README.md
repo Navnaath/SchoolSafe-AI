@@ -32,28 +32,101 @@ Classes: Abuse, Assault, Burglary, Explosion, Fighting, Shooting, Shoplifting, S
 
 **Read these numbers with care.** The validation set is a random split of frames. Frames from the same video can be in both training and validation, which usually makes the score look better than it would be on new videos. The official UCF-Crime test split (100,541 frames for these classes) has not been scored yet. The notebook has a cell ready for it.
 
-## Run it
+## Run it on your computer
 
-You need Python 3.11. FFmpeg is recommended: without it, videos are analysed in their original format and may not play in the browser.
+### 1. What you need
+
+- **Python 3.12** (3.10 and 3.11 should also work, 3.13 and newer will not). Get it from [python.org](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH** during setup.
+- **About 3 GB of free disk space**, mostly for TensorFlow.
+- **An internet connection**, for setup and for the page styling.
+- **FFmpeg** (recommended). Without it, videos are still analysed, but some may not play in the browser.
+
+| System | Install FFmpeg |
+|---|---|
+| Windows | `winget install Gyan.FFmpeg` |
+| macOS | `brew install ffmpeg` |
+| Ubuntu / Debian | `sudo apt install ffmpeg` |
+
+Close and reopen your terminal after installing Python or FFmpeg.
+
+### 2. Get the code
+
+```
+git clone https://github.com/Navnaath/SchoolSafe-AI.git
+cd SchoolSafe-AI
+```
+
+No Git? Click **Code**, then **Download ZIP** on the GitHub page, and unzip it. The trained model is included, so you don't need to train anything.
+
+### 3. Start the app
+
+**Windows, the easy way:** double-click `run.bat`. The first run installs everything and can take several minutes. Later runs start straight away.
+
+**Windows, step by step:**
 
 ```
 python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-python app.py
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python app.py
 ```
 
-Open http://127.0.0.1:5000 and create an account. The database is created on first run.
+**macOS or Linux:**
+
+```
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python app.py
+```
+
+Wait for `Running on http://127.0.0.1:5000`, then open <http://127.0.0.1:5000> in your browser. Press `Ctrl+C` in the terminal to stop the app.
+
+## Use the app
+
+1. Click **Get Started** and create an account. It is saved only on your computer.
+2. Log in. You will see the dashboard.
+3. Choose image or video detection and upload a file.
+   - Images: PNG, JPG, JPEG, GIF or BMP
+   - Videos: MP4, AVI, MOV, MKV, FLV or WMV
+   - Largest file: 500 MB. Long videos take longer.
+4. Read the result:
+   - **Normal** or **Anomaly Detected**, with the type of incident
+   - For videos, the times of each flagged segment and the first 20 frames checked
+   - A siren that sounds when abnormal activity is found. If your browser blocks it, click **Play Alert Sound**.
+5. Open **History** to see your past checks.
+
+The model learned from CCTV footage, so it works best on similar clips. Phone videos, screenshots or drawings can give wrong results. To try it on suitable footage, download clips from the [UCF-Crime dataset](https://www.crcv.ucf.edu/projects/real-world/).
+
+## Fix common problems
+
+| Problem | What to do |
+|---|---|
+| `python` is not recognised | Reinstall Python with **Add python.exe to PATH** ticked, then reopen the terminal |
+| `No matching distribution found for tensorflow` | Your Python version isn't supported. Use 64-bit Python 3.12 |
+| Install fails with a "path too long" or "No such file" error on Windows | Move the project to a short path such as `C:\SchoolSafe-AI` and try again |
+| `run.bat` keeps failing | Delete the `.venv` folder and run it again |
+| `FFmpeg not found` | Install FFmpeg (step 1) and reopen the terminal. The app still works without it |
+| `ImportError: libGL.so.1` on Linux | `sudo apt install libgl1` |
+| `Unable to open file` for the model | Start the app from inside the project folder |
+| Port 5000 is already in use | Change `port=5000` at the bottom of `app.py`, for example to `5001` |
+| Warning about the `LabelEncoder` version | Safe to ignore |
+| You want to start again | Stop the app, then delete `anomaly_detection.db` and the files in `upload/` |
+
+### Optional settings
 
 | Setting | Use |
 |---|---|
 | `SECRET_KEY` | Keeps users logged in when the server restarts |
 | `FLASK_DEBUG=1` | Debug mode, for local development only |
 
+## Train the model again
+
+You don't need this to use the app. Open `notebooks/ucf-anomaly-detection.ipynb` on [Kaggle](https://www.kaggle.com/) with a GPU, attach a UCF-Crime dataset that is already split into image frames in `Train` and `Test` folders, and run all cells. If your folders have different names, change the paths in the second cell. Then copy `anomaly_detection_model.h5` and `label_encoder.pkl` into `models/`.
+
 ## Project files
 
 ```
 app.py            routes and login
+run.bat           one-click start on Windows
 database.py       SQLite users and predictions
 model_loader.py   video conversion, preprocessing, prediction
 utils.py          uploads and flagged segments
